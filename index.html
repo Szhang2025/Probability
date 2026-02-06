@@ -11,10 +11,22 @@
         window.MathJax = {
             tex: {
                 inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                packages: {'[+]': ['ams', 'bbox']}
             },
             svg: {
                 fontCache: 'global'
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            startup: {
+                ready: () => {
+                    MathJax.startup.defaultReady();
+                    console.log('MathJax initialized');
+                }
             }
         };
     </script>
@@ -446,6 +458,15 @@
             transition: width 0.5s ease;
         }
 
+        .mjx-chtml {
+            font-size: 1.1em !important;
+        }
+
+        .formula mjx-container {
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
         @media (max-width: 1024px) {
             .header-content {
                 flex-direction: column;
@@ -620,7 +641,7 @@
                             <div class="concept-title">Complement (A')</div>
                             <p>The event that A does not occur.</p>
                             <div class="formula">
-                                A' = S \ A = {outcomes not in A}
+                                A' = S \\ A = {outcomes not in A}
                             </div>
                         </div>
 
@@ -1085,24 +1106,23 @@
                             
                             <p style="margin-top: 1rem;"><strong>Given Information:</strong></p>
                             <div class="formula">
-                                $$P(D) = 0.01, \\quad P(D') = 0.99$$
-                                $$P(+ \\mid D) = 0.95, \\quad P(- \\mid D) = 0.05$$
-                                $$P(+ \\mid D') = 0.05, \\quad P(- \\mid D') = 0.95$$
+                               P(D) = 0.01, P(D') = 0.99,  P(+ | D) = 0.95, P(– | D) = 0.05,  P(+ | D') = 0.05, P(– | D') = 0.95
                             </div>
 
                             <p style="margin-top: 1rem;"><strong>Question:</strong> What's P(Disease | Positive)?</p>
                             
                             <p style="margin-top: 1rem;"><strong>Step 1: Find P(+) using Law of Total Probability</strong></p>
                             <div class="formula">
-                                $$P(+) = P(+ \\mid D) \\times P(D) + P(+ \\mid D') \\times P(D')$$
-                                $$P(+) = 0.95 \\times 0.01 + 0.05 \\times 0.99$$
-                                $$P(+) = 0.0095 + 0.0495 = 0.059$$
+                                P(+) = P(+ | D) × P(D) + P(+ | D') × P(D')
+                                <br>P(+) = 0.95 × 0.01 + 0.05 × 0.99
+                                <br>P(+) = 0.0095 + 0.0495 = 0.059
                             </div>
 
                             <p style="margin-top: 1rem;"><strong>Step 2: Apply Bayes' Rule</strong></p>
                             <div class="formula">
-                                $$P(D \\mid +) = \\frac{P(+ \\mid D) \\times P(D)}{P(+)}$$
-                                $$P(D \\mid +) = \\frac{0.95 \\times 0.01}{0.059} = \\frac{0.0095}{0.059} \\approx 0.161$$
+                                P(D | +) = [P(+ | D) × P(D)] / P(+)
+                                <br>P(D | +) = [0.95 × 0.01] / 0.059
+                                <br>P(D | +) = 0.0095 / 0.059 ≈ 0.161
                             </div>
 
                             <p style="margin-top: 1rem;"><strong>Interpretation:</strong> Only 16.1% chance of having the disease even with a positive test!</p>
@@ -1753,11 +1773,15 @@
                 { q: "Two dice rolls are (independent/dependent)?", a: "independent", d: "easy", h: "Separate random experiments" },
 
                 // Bayes' Rule (10 questions)
-                { q: "Disease: 1% prevalence. Test: 90% accurate. P(disease|+)? (Round to 2 decimals)", a: "0.08", d: "hard", h: "Given: P(D)=0.01, P(+|D)=0.9, P(+|D')=0.1. Step 1: P(+)=P(+|D)×P(D)+P(+|D')×P(D')=0.9×0.01+0.1×0.99=0.009+0.099=0.108. Step 2: P(D|+)=P(+|D)×P(D)/P(+)=0.009/0.108≈0.083" },
+                { q: "Disease: 1% prevalence. Test: 90% accurate. P(disease|+)? (Round to 2 decimals)", 
+                  a: "0.08", 
+                  d: "hard", 
+                  h: "P(+)=0.108, P(D|+)=P(+|D)×P(D)/P(+)≈0.083" 
+                },
                 { q: "If P(A|B)=0.6, P(B)=0.4, P(A)=0.5, find P(B|A)", a: "0.48", d: "medium", h: "0.6×0.4/0.5" },
                 { q: "Machines: M1(50%,2% defect), M2(30%,3% defect), M3(20%,5% defect). P(defect)?", a: "0.029", d: "hard", h: "0.01+0.009+0.01" },
                 { q: "Using previous, P(M3|defect)? (Round to 2 decimals)", a: "0.34", d: "hard", h: "0.01/0.029" },
-                { q: "Prior P(Rain)=0.3. Cloud increases to P(Rain|Cloud)=0.7. P(Cloud)=0.5. Find P(Cloud|Rain)", a: "1.17", d: "hard", h: "Wait, this exceeds 1, check calculation" },
+                { q: "Prior P(Rain)=0.3. Cloud increases to P(Rain|Cloud)=0.4. P(Cloud)=0.45. Find P(Cloud|Rain) (Round to 2 decimals)", a: "0.6", d: "hard", h: "P(Cloud|Rain) = [P(Rain|Cloud) × P(Cloud)] / P(Rain) = 0.6" },
                 { q: "Email: 30% spam. Filter catches 95% spam, flags 5% legitimate. P(spam|flagged)? (Round to 2 decimals)", a: "0.89", d: "hard", h: "P(Flag)=0.32, P(S|F)=0.285/0.32" },
                 { q: "Boxes: B1(3R,2B), B2(1R,4B). Pick random box then ball. P(B1|red)?", a: "0.65", d: "hard", h: "Bayes with P(R|B1)=0.6, P(R|B2)=0.2" },
                 { q: "If P(A|B)=P(A), what is P(B|A) in terms of P(A) and P(B)?", a: "P(B)", d: "medium", h: "Independence implies P(B|A)=P(B)" },
@@ -1864,6 +1888,15 @@
 
             // Scroll to top
             window.scrollTo(0, 0);
+            
+            // Trigger MathJax rendering after content loads
+            setTimeout(() => {
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    window.MathJax.typesetPromise()
+                        .then(() => console.log('MathJax rendered for', topicId))
+                        .catch((err) => console.log('MathJax rendering error:', err));
+                }
+            }, 300);
         }
 
         function renderExercises(exercises) {
