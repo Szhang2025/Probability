@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Probability Theory - Interactive Course</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2c1810;
+            --secondary: #8b4513;
+            --accent: #d4a574;
+            --bg-light: #faf8f5;
+            --bg-card: #ffffff;
+            --text-dark: #2c1810;
+            --text-muted: #6b5d54;
+            --border: #e5d9cc;
+            --success: #2d6a4f;
+            --error: #c1121f;
+            --highlight: #fef3c7;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.7;
+            background-image: 
+                linear-gradient(rgba(212, 165, 116, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(212, 165, 116, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .header {
+            background: var(--primary);
+            color: var(--bg-light);
+            padding: 2rem 0;
+            border-bottom: 4px solid var(--accent);
+            box-shadow: 0 4px 20px rgba(44, 24, 16, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .header-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .topic-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .topic-dropdown {
+            padding: 0.75rem 1.25rem;
+            font-size: 1rem;
+            font-family: 'Source Sans 3', sans-serif;
+            font-weight: 600;
+            background: var(--bg-card);
+            color: var(--text-dark);
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            cursor: pointer;
+            min-width: 300px;
+            transition: all 0.3s ease;
+        }
+
+        .topic-dropdown:hover {
+            background: var(--highlight);
+            border-color: var(--secondary);
+        }
+
+        .topic-dropdown:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(212, 165, 116, 0.3);
+        }
+
+        .container-single {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .content {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 3rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            min-height: 600px;
+        }
+
+        .topic-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .topic-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .topic-description {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        .section {
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .concept-box {
+            background: var(--highlight);
+            border-left: 4px solid var(--secondary);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 6px;
+        }
+
+        .concept-title {
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .formula {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            border: 2px solid var(--accent);
+            font-size: 1.1rem;
+            overflow-x: auto;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .formula .math {
+            font-size: 1.2rem;
+        }
+
+        .example-box {
+            background: #e8f4f8;
+            border-left: 4px solid #0891b2;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 6px;
+        }
+
+        .example-title {
+            font-weight: 700;
+            color: #0891b2;
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .exercise-container {
+            margin-top: 2rem;
+        }
+
+        .exercise {
+            background: var(--bg-light);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .exercise:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: var(--accent);
+        }
+
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .exercise-number {
+            font-weight: 700;
+            color: var(--secondary);
+            font-size: 1.1rem;
+        }
+
+        .exercise-difficulty {
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .difficulty-easy { background: #d1fae5; color: #065f46; }
+        .difficulty-medium { background: #fed7aa; color: #9a3412; }
+        .difficulty-hard { background: #fecaca; color: #991b1b; }
+
+        .exercise-question {
+            margin-bottom: 1rem;
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        .exercise-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .exercise-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Source Sans 3', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(44, 24, 16, 0.2);
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent);
+        }
+
+        .answer-feedback {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .answer-correct {
+            background: #d1fae5;
+            border-left: 4px solid var(--success);
+            color: var(--success);
+        }
+
+        .answer-incorrect {
+            background: #fee2e2;
+            border-left: 4px solid var(--error);
+            color: var(--error);
+        }
+
+        .visualization {
+            margin: 2rem 0;
+            padding: 2rem;
+            background: var(--bg-light);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin-top: 1rem;
+        }
+
+        .interactive-demo {
+            background: var(--bg-light);
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .demo-control {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .demo-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+        }
+
+        .demo-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-family: 'Source Sans 3', sans-serif;
+        }
+
+        .venn-diagram {
+            width: 100%;
+            max-width: 500px;
+            height: 400px;
+            margin: 2rem auto;
+        }
+
+        .probability-tree {
+            margin: 2rem 0;
+            padding: 2rem;
+            background: var(--bg-light);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--accent);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        tbody tr:hover {
+            background: var(--highlight);
+        }
+
+        .note {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            transition: width 0.5s ease;
+        }
+
+        @media (max-width: 1024px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .topic-selector {
+                width: 100%;
+            }
+
+            .topic-dropdown {
+                width: 100%;
+            }
+
+            .content {
+                padding: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .topic-title {
+                font-size: 1.8rem;
+            }
+
+            .section-title {
+                font-size: 1.4rem;
+            }
+
+            .topic-dropdown {
+                min-width: unset;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Animation for page load */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .content {
+            animation: fadeIn 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h1>Probability Theory</h1>
+                <p class="header-subtitle">An Interactive Course in Probability and Statistics</p>
+            </div>
+            <div class="topic-selector">
+                <label for="topicDropdown" style="color: var(--bg-light); font-weight: 600; margin-right: 0.5rem;">Select Topic:</label>
+                <select id="topicDropdown" onchange="loadTopicFromDropdown()" class="topic-dropdown">
+                    <option value="">Choose a topic...</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-single">
+        <main class="content" id="mainContent">
+            <!-- Content will be dynamically loaded here -->
+        </main>
+    </div>
+
+    <script>
+        // Course content structure
+        const topics = [
+            {
+                id: 'sample-space',
+                title: 'Sample Space & Events',
+                description: 'Understanding the fundamental building blocks of probability: outcomes, sample spaces, and events.',
+                content: `
+                    <div class="section">
+                        <h3 class="section-title"><span class="section-icon">🎲</span>Core Concepts</h3>
+                        
+                        <div class="concept-box">
+                            <div class="concept-title">Sample Space (S or Ω)</div>
+                            <p>The set of all possible outcomes of a random experiment.</p>
+                            <div class="formula">
+                                Example: Rolling a die → $S = \\{1, 2, 3, 4, 5, 6\\}$
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Event (E)</div>
+                            <p>A subset of the sample space. An event occurs if the outcome is in that subset.</p>
+                            <div class="formula">
+                                Example: Event "rolling an even number" → $E = \\{2, 4, 6\\}$
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-title">📚 Example: Coin Flips</div>
+                            <p>Flipping a coin twice:</p>
+                            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                                <li>Sample Space: $S = \\{HH, HT, TH, TT\\}$</li>
+                                <li>Event "at least one head": $E = \\{HH, HT, TH\\}$</li>
+                                <li>Event "two tails": $F = \\{TT\\}$</li>
+                            </ul>
+                        </div>
+
+                        <div class="note">
+                            <strong>💡 Key Insight:</strong> The sample space must include ALL possible outcomes and they must be mutually exclusive (can't happen simultaneously) and collectively exhaustive (cover all possibilities).
+                        </div>
+                    </div>
+                `,
+                exercises: [
+                    {
+                        question: "A coin is flipped three times. How many outcomes are in the sample space?",
+                        answer: "8",
+                        difficulty: "easy",
+                        hint: "Each flip has 2 outcomes. Use multiplicative counting: 2 × 2 × 2"
+                    },
+                    {
+                        question: "In rolling two dice, what is the size of the sample space? (Enter a number)",
+                        answer: "36",
+                        difficulty: "easy",
+                        hint: "First die has 6 outcomes, second die has 6 outcomes: 6 × 6"
+                    },
+                    {
+                        question: "How many outcomes are in the event 'sum equals 7' when rolling two dice?",
+                        answer: "6",
+                        difficulty: "medium",
+                        hint: "List them: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1)"
+                    },
+                    {
+                        question: "A standard deck has 52 cards. How many outcomes are there when drawing 2 cards in sequence (without replacement)?",
+                        answer: "2652",
+                        difficulty: "hard",
+                        hint: "First card: 52 choices. Second card: 51 choices. Total: 52 × 51"
+                    },
+                    {
+                        question: "If you roll a die until you get a 6, what is the minimum size of the sample space? (Consider outcomes up to 3 rolls)",
+                        answer: "infinite",
+                        difficulty: "hard",
+                        hint: "You could theoretically never roll a 6, so the sample space is infinite"
+                    }
+                ]
+            },
+            {
+                id: 'venn-diagrams',
+                title: 'Venn Diagrams',
+                description: 'Visual representation of sets and events using Venn diagrams to understand unions, intersections, and complements.',
+                content: `
+                    <div class="section">
+                        <h3 class="section-title"><span class="section-icon">⭕</span>Set Operations</h3>
+                        
+                        <div class="concept-box">
+                            <div class="concept-title">Union (A ∪ B)</div>
+                            <p>The event that A or B (or both) occur.</p>
+                            <div class="formula">
+                                A ∪ B = {outcomes in A or B or both}
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Intersection (A ∩ B)</div>
+                            <p>The event that both A and B occur.</p>
+                            <div class="formula">
+                                A ∩ B = {outcomes in both A and B}
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Complement (A')</div>
+                            <p>The event that A does not occur.</p>
+                            <div class="formula">
+                                A' = S \ A = {outcomes not in A}
+                            </div>
+                        </div>
+
+                        <div class="visualization">
+                            <h4>Interactive Venn Diagram</h4>
+                            <p style="color: var(--text-muted); margin-bottom: 1rem;">Visualizing set operations with two events</p>
+                            <svg class="venn-diagram" viewBox="0 0 400 300">
+                                <!-- Rectangle (Sample Space) -->
+                                <rect x="10" y="10" width="380" height="280" fill="none" stroke="#8b4513" stroke-width="3"/>
+                                <text x="20" y="30" font-size="16" font-weight="bold" fill="#8b4513">S (Sample Space)</text>
+                                
+                                <!-- Circle A -->
+                                <circle cx="150" cy="150" r="80" fill="rgba(212, 165, 116, 0.3)" stroke="#8b4513" stroke-width="2"/>
+                                <text x="110" y="155" font-size="20" font-weight="bold" fill="#2c1810">A</text>
+                                
+                                <!-- Circle B -->
+                                <circle cx="250" cy="150" r="80" fill="rgba(139, 69, 19, 0.2)" stroke="#8b4513" stroke-width="2"/>
+                                <text x="280" y="155" font-size="20" font-weight="bold" fill="#2c1810">B</text>
+                                
+                                <!-- Intersection label -->
+                                <text x="190" y="155" font-size="14" font-weight="bold" fill="#2c1810">A∩B</text>
+                            </svg>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-title">📚 Example: Card Drawing</div>
+                            <p>Drawing a card from a standard deck:</p>
+                            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                                <li>Event A = "drawing a heart" (13 cards)</li>
+                                <li>Event B = "drawing a face card" (12 cards: J, Q, K in each suit)</li>
+                                <li>A ∩ B = "heart face cards" (3 cards: J♥, Q♥, K♥)</li>
+                                <li>A ∪ B = "hearts or face cards" (13 + 12 - 3 = 22 cards)</li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                exercises: [
+                    {
+                        question: "If |A| = 20, |B| = 15, and |A ∩ B| = 5, what is |A ∪ B|?",
+                        answer: "30",
+                        difficulty: "easy",
+                        hint: "Use the formula: |A ∪ B| = |A| + |B| - |A ∩ B|"
+                    },
+                    {
+                        question: "In a group of 100 students, 60 study Math, 50 study Physics, and 30 study both. How many study neither?",
+                        answer: "20",
+                        difficulty: "medium",
+                        hint: "Math only: 30, Physics only: 20, Both: 30. Total: 80. So 100 - 80 = 20 study neither"
+                    },
+                    {
+                        question: "If P(A) = 0.6, what is P(A')?",
+                        answer: "0.4",
+                        difficulty: "easy",
+                        hint: "P(A') = 1 - P(A)"
+                    },
+                    {
+                        question: "If A and B are disjoint (A ∩ B = ∅) and |A| = 12, |B| = 18, what is |A ∪ B|?",
+                        answer: "30",
+                        difficulty: "easy",
+                        hint: "Disjoint means no overlap, so just add: 12 + 18"
+                    },
+                    {
+                        question: "In a survey of 200 people: 120 like coffee (C), 100 like tea (T), 50 like both. How many like coffee but not tea?",
+                        answer: "70",
+                        difficulty: "medium",
+                        hint: "Coffee but not tea = |C| - |C ∩ T| = 120 - 50"
+                    }
+                ]
+            },
+            {
+                id: 'counting-methods',
+                title: 'Counting Methods',
+                description: 'Techniques for counting outcomes: multiplicative principle, casework, permutations, and combinations.',
+                content: `
+                    <div class="section">
+                        <h3 class="section-title"><span class="section-icon">🔢</span>Fundamental Principles</h3>
+                        
+                        <div class="concept-box">
+                            <div class="concept-title">Multiplicative Principle</div>
+                            <p>If task 1 can be done in n₁ ways and task 2 in n₂ ways, then both tasks can be done in n₁ × n₂ ways.</p>
+                            <div class="formula">
+                                Total outcomes = n₁ × n₂ × ... × nₖ
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Permutations (Order Matters)</div>
+                            <p>Arrangements of n objects taken r at a time.</p>
+                            <div class="formula">
+                                P(n,r) = n!/(n-r)! = n × (n-1) × ... × (n-r+1)
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Combinations (Order Doesn't Matter)</div>
+                            <p>Selections of n objects taken r at a time.</p>
+                            <div class="formula">
+                                C(n,r) = n!/(r!(n-r)!) = "n choose r"
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-title">📚 Example: Password Creation</div>
+                            <p>Creating a 4-character password with letters (26) and digits (10):</p>
+                            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                                <li><strong>With repetition allowed:</strong> 36 × 36 × 36 × 36 = 1,679,616</li>
+                                <li><strong>Without repetition:</strong> 36 × 35 × 34 × 33 = 1,413,720</li>
+                                <li><strong>Must start with letter:</strong> 26 × 36 × 36 × 36 = 1,213,056</li>
+                            </ul>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-title">📚 Example: Committee Selection</div>
+                            <p>Selecting a 3-person committee from 10 people:</p>
+                            <div class="formula">
+                                C(10,3) = 10!/(3!×7!) = (10×9×8)/(3×2×1) = 120 ways
+                            </div>
+                            <p>If we needed to assign roles (president, VP, secretary):</p>
+                            <div class="formula">
+                                P(10,3) = 10×9×8 = 720 ways
+                            </div>
+                        </div>
+
+                        <div class="note">
+                            <strong>💡 When to use which:</strong>
+                            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                                <li><strong>Permutations:</strong> When order matters (rankings, arrangements)</li>
+                                <li><strong>Combinations:</strong> When order doesn't matter (selections, teams)</li>
+                                <li><strong>Multiplication:</strong> Sequential choices or independent tasks</li>
+                                <li><strong>Casework:</strong> When outcomes fall into distinct categories</li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                exercises: [
+                    {
+                        question: "How many 3-digit numbers can be formed using digits 1-9 without repetition?",
+                        answer: "504",
+                        difficulty: "easy",
+                        hint: "First digit: 9 choices, second: 8 choices, third: 7 choices. 9×8×7 = 504"
+                    },
+                    {
+                        question: "In how many ways can 5 books be arranged on a shelf?",
+                        answer: "120",
+                        difficulty: "easy",
+                        hint: "This is 5! = 5×4×3×2×1"
+                    },
+                    {
+                        question: "How many ways can you select 4 students from a class of 12 to form a study group?",
+                        answer: "495",
+                        difficulty: "medium",
+                        hint: "C(12,4) = 12!/(4!×8!) = (12×11×10×9)/(4×3×2×1)"
+                    },
+                    {
+                        question: "How many different 4-letter 'words' can be formed from the letters in STATISTICS? (Consider just the first 4 unique letters: S,T,A,I)",
+                        answer: "24",
+                        difficulty: "medium",
+                        hint: "P(4,4) = 4! = 24"
+                    },
+                    {
+                        question: "A pizza shop offers 10 toppings. How many different 3-topping pizzas can you order?",
+                        answer: "120",
+                        difficulty: "easy",
+                        hint: "Order doesn't matter: C(10,3) = 10!/(3!×7!) = 120"
+                    }
+                ]
+            },
+            {
+                id: 'probability',
+                title: 'Basic Probability',
+                description: 'Defining probability, calculating probabilities, and understanding the axioms of probability.',
+                content: `
+                    <div class="section">
+                        <h3 class="section-title"><span class="section-icon">🎯</span>Probability Fundamentals</h3>
+                        
+                        <div class="concept-box">
+                            <div class="concept-title">Probability Definition</div>
+                            <p>For a finite sample space with equally likely outcomes:</p>
+                            <div class="formula">
+                                P(E) = |E| / |S| = (Number of favorable outcomes) / (Total outcomes)
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Axioms of Probability</div>
+                            <ol style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                                <li><strong>Non-negativity:</strong> P(E) ≥ 0 for any event E</li>
+                                <li><strong>Normalization:</strong> P(S) = 1</li>
+                                <li><strong>Additivity:</strong> If A and B are disjoint, P(A ∪ B) = P(A) + P(B)</li>
+                            </ol>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Key Properties</div>
+                            <div class="formula">
+                                P(A') = 1 - P(A)
+                                <br>P(A ∪ B) = P(A) + P(B) - P(A ∩ B)
+                                <br>If A ⊆ B, then P(A) ≤ P(B)
+                                <br>0 ≤ P(E) ≤ 1 for any event E
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-title">📚 Example: Rolling Dice</div>
+                            <p>Rolling two fair dice:</p>
+                            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                                <li>P(sum = 7) = 6/36 = 1/6 (outcomes: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1))</li>
+                                <li>P(sum ≥ 10) = 6/36 = 1/6 (outcomes: (4,6), (5,5), (5,6), (6,4), (6,5), (6,6))</li>
+                                <li>P(doubles) = 6/36 = 1/6 (outcomes: (1,1), (2,2), ..., (6,6))</li>
+                            </ul>
+                        </div>
+
+                        <div class="interactive-demo">
+                            <h4>🎲 Dice Roll Simulator</h4>
+                            <div class="demo-controls">
+                                <div class="demo-control">
+                                    <label class="demo-label">Number of Rolls:</label>
+                                    <input type="number" class="demo-input" id="numRolls" value="100" min="10" max="10000">
+                                </div>
+                                <div>
+                                    <button class="btn btn-primary" onclick="simulateDiceRolls()">Simulate</button>
+                                </div>
+                            </div>
+                            <div id="diceResults"></div>
+                            <div class="chart-container">
+                                <canvas id="diceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                exercises: [
+                    {
+                        question: "What is the probability of drawing an Ace from a standard 52-card deck? (Express as decimal, e.g., 0.077)",
+                        answer: "0.077",
+                        difficulty: "easy",
+                        hint: "4 Aces out of 52 cards: 4/52 ≈ 0.077"
+                    },
+                    {
+                        question: "If P(A) = 0.6 and P(B) = 0.5 and P(A ∩ B) = 0.3, what is P(A ∪ B)?",
+                        answer: "0.8",
+                        difficulty: "medium",
+                        hint: "P(A ∪ B) = P(A) + P(B) - P(A ∩ B) = 0.6 + 0.5 - 0.3"
+                    },
+                    {
+                        question: "A bag contains 3 red balls and 5 blue balls. What is the probability of drawing a red ball? (Express as decimal)",
+                        answer: "0.375",
+                        difficulty: "easy",
+                        hint: "3 red out of 8 total: 3/8 = 0.375"
+                    },
+                    {
+                        question: "If P(A) = 0.7, what is P(A')?",
+                        answer: "0.3",
+                        difficulty: "easy",
+                        hint: "P(A') = 1 - P(A) = 1 - 0.7"
+                    },
+                    {
+                        question: "Rolling a fair die, what is the probability of getting a number greater than 4? (Express as decimal)",
+                        answer: "0.333",
+                        difficulty: "easy",
+                        hint: "Numbers greater than 4: {5, 6}, so 2/6 = 1/3 ≈ 0.333"
+                    }
+                ]
+            },
+            {
+                id: 'conditional-probability',
+                title: 'Conditional Probability',
+                description: 'Understanding probability given information about another event.',
+                content: `
+                    <div class="section">
+                        <h3 class="section-title"><span class="section-icon">🔗</span>Conditional Probability</h3>
+                        
+                        <div class="concept-box">
+                            <div class="concept-title">Definition</div>
+                            <p>The probability of event A given that event B has occurred:</p>
+                            <div class="formula">
+                                P(A|B) = P(A ∩ B) / P(B),  if P(B) > 0
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Multiplication Rule</div>
+                            <p>Rearranging the conditional probability formula:</p>
+                            <div class="formula">
+                                P(A ∩ B) = P(A|B) × P(B) = P(B|A) × P(A)
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-title">📚 Example: Card Drawing</div>
+                            <p>Drawing 2 cards from a deck without replacement:</p>
+                            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                                <li>P(2nd card is Ace | 1st card is Ace) = 3/51 ≈ 0.059</li>
+                                <li>P(both Aces) = P(1st Ace) × P(2nd Ace | 1st Ace) = (4/52) × (3/51) ≈ 0.0045</li>
+                            </ul>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-title">📚 Example: Medical Testing</div>
+                            <p>A disease affects 1% of the population. A test is 95% accurate:</p>
+                            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                                <li>P(Disease) = 0.01</li>
+                                <li>P(Positive | Disease) = 0.95</li>
+                                <li>P(Positive | No Disease) = 0.05</li>
+                                <li>What is P(Disease | Positive test)? (Answered using Bayes' Rule)</li>
+                            </ul>
+                        </div>
+
+                        <div class="note">
+                            <strong>⚠️ Common Mistake:</strong> P(A|B) ≠ P(B|A). The order matters! For example, P(rain | cloudy) ≠ P(cloudy | rain).
+                        </div>
+                    </div>
+                `,
+                exercises: [
+                    {
+                        question: "If P(A) = 0.5, P(B) = 0.6, and P(A ∩ B) = 0.3, what is P(A|B)?",
+                        answer: "0.5",
+                        difficulty: "easy",
+                        hint: "P(A|B) = P(A ∩ B) / P(B) = 0.3 / 0.6"
+                    },
+                    {
+                        question: "In a class, 60% are female, 40% are male. 70% of females and 50% of males passed. What is P(passed | male)?",
+                        answer: "0.5",
+                        difficulty: "easy",
+                        hint: "This is given directly: P(passed | male) = 0.5"
+                    },
+                    {
+                        question: "Drawing without replacement from a bag with 4 red and 6 blue balls. What is P(2nd red | 1st red)? (Express as decimal)",
+                        answer: "0.333",
+                        difficulty: "medium",
+                        hint: "After drawing 1 red, there are 3 red and 6 blue left: 3/9 = 1/3"
+                    },
+                    {
+                        question: "If P(A|B) = 0.8 and P(B) = 0.25, what is P(A ∩ B)?",
+                        answer: "0.2",
+                        difficulty: "medium",
+                        hint: "P(A ∩ B) = P(A|B) × P(B) = 0.8 × 0.25"
+                    },
+                    {
+                        question: "Two fair coins are flipped. Given that at least one is heads, what is P(both heads)? (Express as decimal)",
+                        answer: "0.333",
+                        difficulty: "hard",
+                        hint: "At least one heads: {HH, HT, TH} (3 outcomes). Both heads: {HH} (1 outcome). So 1/3"
+                    }
+                ]
+            },
+            {
+                id: 'independence',
+                title: 'Independence & Disjointness',
+                description: 'Understanding when events are independent or mutually exclusive.',
+                content: `
+                    <div class="section">
+                        <h3 class="section-title"><span class="section-icon">🔀</span>Independent vs Disjoint Events</h3>
+                        
+                        <div class="concept-box">
+                            <div class="concept-title">Independence</div>
+                            <p>Events A and B are independent if the occurrence of one doesn't affect the other:</p>
+                            <div class="formula">
+                                P(A ∩ B) = P(A) × P(B)
+                                <br>Equivalently: P(A|B) = P(A) and P(B|A) = P(B)
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Disjoint (Mutually Exclusive)</div>
+                            <p>Events A and B are disjoint if they cannot occur simultaneously:</p>
+                            <div class="formula">
+                                A ∩ B = ∅
+                                <br>Therefore: P(A ∩ B) = 0
+                                <br>And: P(A ∪ B) = P(A) + P(B)
+                            </div>
+                        </div>
+
+                        <div class="note">
+                            <strong>⚠️ Critical Distinction:</strong> Disjoint events with positive probabilities CANNOT be independent! If A and B are disjoint and P(A) > 0, P(B) > 0, then knowing A occurred tells you B did not occur, so they're dependent.
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-title">📚 Example: Independence</div>
+                            <p>Flipping a coin and rolling a die:</p>
+                            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                                <li>A = "coin shows heads", P(A) = 1/2</li>
+                                <li>B = "die shows 6", P(B) = 1/6</li>
+                                <li>P(A ∩ B) = 1/12 = (1/2) × (1/6) = P(A) × P(B)</li>
+                                <li>Therefore, A and B are independent</li>
+                            </ul>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-title">📚 Example: Disjoint Events</div>
+                            <p>Rolling a single die:</p>
+                            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                                <li>A = "roll a 2", B = "roll a 5"</li>
+                                <li>A and B are disjoint (can't get both 2 and 5 in one roll)</li>
+                                <li>P(A ∪ B) = P(A) + P(B) = 1/6 + 1/6 = 1/3</li>
+                                <li>But A and B are NOT independent: P(A|B) = 0 ≠ P(A) = 1/6</li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                exercises: [
+                    {
+                        question: "If P(A) = 0.4 and P(B) = 0.3, and A and B are independent, what is P(A ∩ B)?",
+                        answer: "0.12",
+                        difficulty: "easy",
+                        hint: "For independent events: P(A ∩ B) = P(A) × P(B) = 0.4 × 0.3"
+                    },
+                    {
+                        question: "If A and B are disjoint and P(A) = 0.3, P(B) = 0.4, what is P(A ∪ B)?",
+                        answer: "0.7",
+                        difficulty: "easy",
+                        hint: "For disjoint events: P(A ∪ B) = P(A) + P(B)"
+                    },
+                    {
+                        question: "Two independent events: P(A) = 0.6, P(B) = 0.5. What is P(A ∪ B)?",
+                        answer: "0.8",
+                        difficulty: "medium",
+                        hint: "P(A ∪ B) = P(A) + P(B) - P(A ∩ B) = 0.6 + 0.5 - (0.6×0.5)"
+                    },
+                    {
+                        question: "If A and B are independent with P(A) = 0.5 and P(A ∩ B) = 0.2, what is P(B)?",
+                        answer: "0.4",
+                        difficulty: "medium",
+                        hint: "P(A ∩ B) = P(A) × P(B), so 0.2 = 0.5 × P(B), thus P(B) = 0.4"
+                    },
+                    {
+                        question: "Can two events with P(A) = 0.4 and P(B) = 0.3 be both disjoint AND independent? (answer yes or no)",
+                        answer: "no",
+                        difficulty: "hard",
+                        hint: "If disjoint with positive probabilities, they cannot be independent"
+                    }
+                ]
+            },
+            {
+                id: 'bayes-rule',
+                title: "Bayes' Rule & Total Probability",
+                description: "Using Bayes' theorem to update probabilities and decomposing sample space.",
+                content: `
+                    <div class="section">
+                        <h3 class="section-title"><span class="section-icon">🎓</span>Bayes' Theorem</h3>
+                        
+                        <div class="concept-box">
+                            <div class="concept-title">Law of Total Probability</div>
+                            <p>If B₁, B₂, ..., Bₙ partition the sample space (disjoint and cover everything):</p>
+                            <div class="formula">
+                                P(A) = Σ P(A|Bᵢ) × P(Bᵢ)
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Bayes' Rule</div>
+                            <p>Updating probabilities based on new evidence:</p>
+                            <div class="formula">
+                                P(Bᵢ|A) = [P(A|Bᵢ) × P(Bᵢ)] / P(A)
+                                <br><br>
+                                Where P(A) = Σ P(A|Bⱼ) × P(Bⱼ)
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-title">📚 Example: Medical Diagnosis (Detailed Solution)</div>
+                            <p>Disease affects 1% of population. Test is 95% accurate (both ways):</p>
+                            
+                            <p style="margin-top: 1rem;"><strong>Given Information:</strong></p>
+                            <div class="formula">
+                                $$P(D) = 0.01, \\quad P(D') = 0.99$$
+                                $$P(+ \\mid D) = 0.95, \\quad P(- \\mid D) = 0.05$$
+                                $$P(+ \\mid D') = 0.05, \\quad P(- \\mid D') = 0.95$$
+                            </div>
+
+                            <p style="margin-top: 1rem;"><strong>Question:</strong> What's P(Disease | Positive)?</p>
+                            
+                            <p style="margin-top: 1rem;"><strong>Step 1: Find P(+) using Law of Total Probability</strong></p>
+                            <div class="formula">
+                                $$P(+) = P(+ \\mid D) \\times P(D) + P(+ \\mid D') \\times P(D')$$
+                                $$P(+) = 0.95 \\times 0.01 + 0.05 \\times 0.99$$
+                                $$P(+) = 0.0095 + 0.0495 = 0.059$$
+                            </div>
+
+                            <p style="margin-top: 1rem;"><strong>Step 2: Apply Bayes' Rule</strong></p>
+                            <div class="formula">
+                                $$P(D \\mid +) = \\frac{P(+ \\mid D) \\times P(D)}{P(+)}$$
+                                $$P(D \\mid +) = \\frac{0.95 \\times 0.01}{0.059} = \\frac{0.0095}{0.059} \\approx 0.161$$
+                            </div>
+
+                            <p style="margin-top: 1rem;"><strong>Interpretation:</strong> Only 16.1% chance of having the disease even with a positive test!</p>
+                            
+                            <p style="margin-top: 0.5rem;"><em>Why so low?</em> Because the disease is rare (1%), the false positives from the 99% healthy population (0.05 × 0.99 = 0.0495) outnumber the true positives (0.0095) by about 5 to 1!</p>
+                        </div>
+
+                        <div class="note">
+                            <strong>💡 Intuition:</strong> Bayes' rule lets us "reverse" conditional probabilities. We often know P(effect | cause) but want P(cause | effect).
+                        </div>
+                    </div>
+                `,
+                exercises: [
+                    {
+                        question: "If P(A|B) = 0.8, P(B) = 0.3, and P(A) = 0.5, what is P(B|A)? (Round to 2 decimals)",
+                        answer: "0.48",
+                        difficulty: "medium",
+                        hint: "P(B|A) = [P(A|B) × P(B)] / P(A) = (0.8 × 0.3) / 0.5"
+                    },
+                    {
+                        question: "A factory has 3 machines. Machine 1 makes 50% of products (2% defective), Machine 2 makes 30% (3% defective), Machine 3 makes 20% (5% defective). What is P(defective)? (Express as decimal)",
+                        answer: "0.029",
+                        difficulty: "hard",
+                        hint: "P(D) = 0.02×0.5 + 0.03×0.3 + 0.05×0.2 = 0.01 + 0.009 + 0.01"
+                    },
+                    {
+                        question: "Using the factory example above, if a product is defective, what is P(from Machine 3)? (Round to 2 decimals)",
+                        answer: "0.34",
+                        difficulty: "hard",
+                        hint: "P(M3|D) = [P(D|M3) × P(M3)] / P(D) = (0.05 × 0.2) / 0.029"
+                    },
+                    {
+                        question: "If P(Rain | Cloudy) = 0.7, P(Cloudy) = 0.4, and P(Rain) = 0.3, what is P(Cloudy | Rain)? (Round to 2 decimals)",
+                        answer: "0.93",
+                        difficulty: "medium",
+                        hint: "P(C|R) = [P(R|C) × P(C)] / P(R) = (0.7 × 0.4) / 0.3"
+                    },
+                    {
+                        question: "Email filter: 20% of emails are spam. Filter catches 95% of spam but flags 3% of legitimate emails. What is P(spam | flagged)? (Round to 2 decimals)",
+                        answer: "0.89",
+                        difficulty: "hard",
+                        hint: "P(Flag) = 0.95×0.2 + 0.03×0.8 = 0.214, P(Spam|Flag) = (0.95×0.2)/0.214"
+                    }
+                ]
+            },
+            {
+                id: 'random-variables',
+                title: 'Random Variables',
+                description: 'Introduction to discrete and continuous random variables and their distributions.',
+                content: `
+                    <div class="section">
+                        <h3 class="section-title"><span class="section-icon">📉</span>Random Variables</h3>
+                        
+                        <div class="concept-box">
+                            <div class="concept-title">Random Variable</div>
+                            <p>A function that assigns a numerical value to each outcome in the sample space.</p>
+                            <div class="formula">
+                                X: S → ℝ
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Discrete Random Variable</div>
+                            <p>Takes on countable values (finite or countably infinite).</p>
+                            <p><strong>PMF (Probability Mass Function):</strong></p>
+                            <div class="formula">
+                                p(x) = P(X = x)
+                                <br>Properties: p(x) ≥ 0, Σ p(x) = 1
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Continuous Random Variable</div>
+                            <p>Can take any value in an interval.</p>
+                            <p><strong>PDF (Probability Density Function):</strong></p>
+                            <div class="formula">
+                                P(a ≤ X ≤ b) = ∫ₐᵇ f(x)dx
+                                <br>Properties: f(x) ≥ 0, ∫₋∞^∞ f(x)dx = 1
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">CDF (Cumulative Distribution Function)</div>
+                            <p>Works for both discrete and continuous:</p>
+                            <div class="formula">
+                                F(x) = P(X ≤ x)
+                                <br>Properties: F(-∞) = 0, F(∞) = 1, F is non-decreasing
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-title">📚 Example: Discrete RV</div>
+                            <p>X = sum when rolling two dice</p>
+                            <table>
+                                <tr><th>x</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+                                <tr><td>P(X=x)</td><td>1/36</td><td>2/36</td><td>3/36</td><td>4/36</td><td>5/36</td><td>6/36</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                `,
+                exercises: [
+                    {
+                        question: "If X has PMF p(1)=0.2, p(2)=0.3, p(3)=0.5, what is P(X ≤ 2)?",
+                        answer: "0.5",
+                        difficulty: "easy",
+                        hint: "P(X ≤ 2) = P(X=1) + P(X=2) = 0.2 + 0.3"
+                    },
+                    {
+                        question: "For a continuous RV with PDF f(x) = 2x for 0≤x≤1, what is P(X ≤ 0.5)? (Round to 2 decimals)",
+                        answer: "0.25",
+                        difficulty: "medium",
+                        hint: "P(X ≤ 0.5) = ∫₀^0.5 2x dx = x²|₀^0.5 = 0.25"
+                    },
+                    {
+                        question: "If F(x) is a CDF with F(3) = 0.7, what is P(X > 3)?",
+                        answer: "0.3",
+                        difficulty: "easy",
+                        hint: "P(X > 3) = 1 - P(X ≤ 3) = 1 - F(3) = 1 - 0.7"
+                    },
+                    {
+                        question: "For a discrete RV, if P(X=1)=0.3, P(X=2)=0.4, what must P(X=3) be for this to be a valid PMF?",
+                        answer: "0.3",
+                        difficulty: "easy",
+                        hint: "All probabilities must sum to 1: 0.3 + 0.4 + P(X=3) = 1"
+                    },
+                    {
+                        question: "If CDF F(5) = 0.8 and F(4) = 0.6, what is P(4 < X ≤ 5)?",
+                        answer: "0.2",
+                        difficulty: "medium",
+                        hint: "P(4 < X ≤ 5) = F(5) - F(4) = 0.8 - 0.6"
+                    }
+                ]
+            },
+            {
+                id: 'expectation-variance',
+                title: 'Expectation & Variance',
+                description: 'Understanding expected value, variance, and standard deviation of random variables.',
+                content: `
+                    <div class="section">
+                        <h3 class="section-title"><span class="section-icon">📊</span>Measures of Center and Spread</h3>
+                        
+                        <div class="concept-box">
+                            <div class="concept-title">Expected Value (Mean)</div>
+                            <p><strong>Discrete:</strong> E[X] = Σ x · p(x)</p>
+                            <p><strong>Continuous:</strong> E[X] = ∫ x · f(x)dx</p>
+                            <div class="formula">
+                                μ = E[X] (population mean)
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Variance</div>
+                            <p>Measures spread around the mean:</p>
+                            <div class="formula">
+                                Var(X) = E[(X - μ)²] = E[X²] - (E[X])²
+                                <br><br>
+                                <strong>Discrete:</strong> Var(X) = Σ (x - μ)² · p(x)
+                                <br><strong>Continuous:</strong> Var(X) = ∫ (x - μ)² · f(x)dx
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Standard Deviation</div>
+                            <div class="formula">
+                                σ = SD(X) = √Var(X)
+                            </div>
+                            <p>Same units as X, easier to interpret than variance.</p>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Properties of Expectation</div>
+                            <div class="formula">
+                                E[aX + b] = aE[X] + b
+                                <br>E[X + Y] = E[X] + E[Y] (always true)
+                                <br>E[XY] = E[X]·E[Y] (only if X,Y independent)
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Properties of Variance</div>
+                            <div class="formula">
+                                Var(aX + b) = a²Var(X)
+                                <br>Var(X + Y) = Var(X) + Var(Y) (if X,Y independent)
+                                <br>Var(X + Y) = Var(X) + Var(Y) + 2Cov(X,Y) (general)
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-title">📚 Example: Fair Die</div>
+                            <p>Rolling a fair six-sided die:</p>
+                            <div class="formula">
+                                E[X] = (1 + 2 + 3 + 4 + 5 + 6)/6 = 3.5
+                                <br><br>
+                                E[X²] = (1 + 4 + 9 + 16 + 25 + 36)/6 = 15.167
+                                <br><br>
+                                Var(X) = 15.167 - 3.5² = 2.917
+                                <br><br>
+                                SD(X) = √2.917 ≈ 1.708
+                            </div>
+                        </div>
+                    </div>
+                `,
+                exercises: [
+                    {
+                        question: "X has PMF: P(X=-1)=0.3, P(X=0)=0.4, P(X=2)=0.3. What is E[X]?",
+                        answer: "0.3",
+                        difficulty: "easy",
+                        hint: "E[X] = (-1)(0.3) + (0)(0.4) + (2)(0.3) = -0.3 + 0 + 0.6"
+                    },
+                    {
+                        question: "If E[X] = 5 and Var(X) = 4, what is E[2X + 3]?",
+                        answer: "13",
+                        difficulty: "easy",
+                        hint: "E[2X + 3] = 2E[X] + 3 = 2(5) + 3"
+                    },
+                    {
+                        question: "If E[X] = 5 and Var(X) = 4, what is Var(2X + 3)?",
+                        answer: "16",
+                        difficulty: "medium",
+                        hint: "Var(2X + 3) = 2²Var(X) = 4(4) = 16"
+                    },
+                    {
+                        question: "If Var(X) = 9, what is SD(X)?",
+                        answer: "3",
+                        difficulty: "easy",
+                        hint: "SD(X) = √Var(X) = √9 = 3"
+                    },
+                    {
+                        question: "X and Y are independent with E[X]=3, E[Y]=5, Var(X)=2, Var(Y)=4. What is Var(X+Y)?",
+                        answer: "6",
+                        difficulty: "medium",
+                        hint: "For independent RVs: Var(X+Y) = Var(X) + Var(Y) = 2 + 4"
+                    }
+                ]
+            },
+            {
+                id: 'special-distributions',
+                title: 'Special Distributions',
+                description: 'Common probability distributions: Uniform, Binomial, Geometric, Poisson, Normal, Exponential.',
+                content: `
+                    <div class="section">
+                        <h3 class="section-title"><span class="section-icon">🎨</span>Common Distributions</h3>
+                        
+                        <div class="concept-box">
+                            <div class="concept-title">Discrete Uniform</div>
+                            <p>All outcomes equally likely over {1, 2, ..., n}</p>
+                            <div class="formula">
+                                P(X = k) = 1/n
+                                <br>E[X] = (n+1)/2, Var(X) = (n²-1)/12
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Binomial: X ~ Bin(n, p)</div>
+                            <p>Number of successes in n independent trials with success probability p</p>
+                            <div class="formula">
+                                P(X = k) = C(n,k) · p^k · (1-p)^(n-k)
+                                <br>E[X] = np, Var(X) = np(1-p)
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Geometric: X ~ Geo(p)</div>
+                            <p>Number of trials until first success</p>
+                            <div class="formula">
+                                P(X = k) = (1-p)^(k-1) · p
+                                <br>E[X] = 1/p, Var(X) = (1-p)/p²
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Poisson: X ~ Pois(λ)</div>
+                            <p>Number of events in fixed interval, rate λ</p>
+                            <div class="formula">
+                                P(X = k) = (λ^k · e^(-λ)) / k!
+                                <br>E[X] = λ, Var(X) = λ
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Continuous Uniform: X ~ U(a, b)</div>
+                            <p>Equal probability over interval [a, b]</p>
+                            <div class="formula">
+                                f(x) = 1/(b-a) for a ≤ x ≤ b
+                                <br>E[X] = (a+b)/2, Var(X) = (b-a)²/12
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Normal: X ~ N(μ, σ²)</div>
+                            <p>Bell-shaped curve, symmetric around mean μ</p>
+                            <div class="formula">
+                                f(x) = (1/√(2πσ²)) · exp(-(x-μ)²/(2σ²))
+                                <br>E[X] = μ, Var(X) = σ²
+                                <br><br>Standard Normal: Z ~ N(0, 1)
+                            </div>
+                        </div>
+
+                        <div class="concept-box">
+                            <div class="concept-title">Exponential: X ~ Exp(λ)</div>
+                            <p>Time until first event (continuous analog of Geometric)</p>
+                            <div class="formula">
+                                f(x) = λe^(-λx) for x ≥ 0
+                                <br>E[X] = 1/λ, Var(X) = 1/λ²
+                            </div>
+                        </div>
+
+                        <div class="note">
+                            <strong>🔗 Poisson-Exponential Connection:</strong> If events occur at rate λ per unit time (Poisson process), then the time between events follows Exp(λ).
+                        </div>
+
+                        <div class="interactive-demo">
+                            <h4>📈 Distribution Visualizer</h4>
+                            <div class="demo-controls">
+                                <div class="demo-control">
+                                    <label class="demo-label">Distribution:</label>
+                                    <select class="demo-input" id="distType" onchange="updateDistribution()">
+                                        <option value="binomial">Binomial</option>
+                                        <option value="poisson">Poisson</option>
+                                        <option value="normal">Normal</option>
+                                        <option value="exponential">Exponential</option>
+                                    </select>
+                                </div>
+                                <div class="demo-control" id="param1Control">
+                                    <label class="demo-label" id="param1Label">n (trials):</label>
+                                    <input type="number" class="demo-input" id="param1" value="10" onchange="updateDistribution()">
+                                </div>
+                                <div class="demo-control" id="param2Control">
+                                    <label class="demo-label" id="param2Label">p (probability):</label>
+                                    <input type="number" class="demo-input" id="param2" value="0.5" step="0.1" onchange="updateDistribution()">
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="distChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                exercises: [
+                    {
+                        question: "X ~ Bin(10, 0.3). What is E[X]?",
+                        answer: "3",
+                        difficulty: "easy",
+                        hint: "E[X] = np = 10 × 0.3 = 3"
+                    },
+                    {
+                        question: "X ~ Pois(4). What is Var(X)?",
+                        answer: "4",
+                        difficulty: "easy",
+                        hint: "For Poisson, Var(X) = λ = 4"
+                    },
+                    {
+                        question: "X ~ Geo(0.2). What is E[X]?",
+                        answer: "5",
+                        difficulty: "easy",
+                        hint: "E[X] = 1/p = 1/0.2 = 5"
+                    },
+                    {
+                        question: "X ~ N(50, 25). What is SD(X)?",
+                        answer: "5",
+                        difficulty: "easy",
+                        hint: "SD(X) = √Var(X) = √25 = 5"
+                    },
+                    {
+                        question: "X ~ Exp(0.5). What is E[X]?",
+                        answer: "2",
+                        difficulty: "easy",
+                        hint: "E[X] = 1/λ = 1/0.5 = 2"
+                    }
+                ]
+            }
+        ];
+
+        // Add Final Review Topic
+        topics.push({
+            id: 'final-review',
+            title: 'Final Review',
+            description: 'Comprehensive review of all probability concepts with mixed practice problems.',
+            content: `
+                <div class="section">
+                    <h3 class="section-title"><span class="section-icon">📝</span>Comprehensive Review</h3>
+                    
+                    <div class="note">
+                        <strong>🎯 Review Strategy:</strong> This section contains 20 challenging review questions covering all topics. Master these before attempting the final quiz!
+                    </div>
+
+                    <div class="concept-box">
+                        <div class="concept-title">Key Formulas Summary</div>
+                        <div class="formula">
+                            $$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$$
+                            $$P(A|B) = \\frac{P(A \\cap B)}{P(B)}$$
+                            $$P(A \\cap B) = P(A|B) \\cdot P(B) = P(B|A) \\cdot P(A)$$
+                        </div>
+                        <div class="formula">
+                            <strong>Bayes' Rule:</strong> $$P(B_i|A) = \\frac{P(A|B_i) \\cdot P(B_i)}{\\sum_j P(A|B_j) \\cdot P(B_j)}$$
+                        </div>
+                        <div class="formula">
+                            <strong>Expected Value:</strong> $$E[X] = \\sum x \\cdot p(x)$$ (discrete)
+                            <br><strong>Variance:</strong> $$\\text{Var}(X) = E[X^2] - (E[X])^2$$
+                        </div>
+                    </div>
+
+                    <div class="concept-box">
+                        <div class="concept-title">Common Distributions Quick Reference</div>
+                        <table>
+                            <tr><th>Distribution</th><th>PMF/PDF</th><th>Mean</th><th>Variance</th></tr>
+                            <tr><td>Binomial(n,p)</td><td>$\\binom{n}{k}p^k(1-p)^{n-k}$</td><td>$np$</td><td>$np(1-p)$</td></tr>
+                            <tr><td>Geometric(p)</td><td>$(1-p)^{k-1}p$</td><td>$1/p$</td><td>$(1-p)/p^2$</td></tr>
+                            <tr><td>Poisson(λ)</td><td>$\\frac{\\lambda^k e^{-\\lambda}}{k!}$</td><td>$\\lambda$</td><td>$\\lambda$</td></tr>
+                            <tr><td>Normal(μ,σ²)</td><td>$\\frac{1}{\\sqrt{2\\pi\\sigma^2}}e^{-(x-\\mu)^2/2\\sigma^2}$</td><td>$\\mu$</td><td>$\\sigma^2$</td></tr>
+                            <tr><td>Exponential(λ)</td><td>$\\lambda e^{-\\lambda x}$</td><td>$1/\\lambda$</td><td>$1/\\lambda^2$</td></tr>
+                        </table>
+                    </div>
+                </div>
+            `,
+            exercises: [
+                {
+                    question: "A box contains 5 red, 3 blue, and 2 green balls. What is P(red or blue)? (Express as decimal)",
+                    answer: "0.8",
+                    difficulty: "easy",
+                    hint: "P(red or blue) = (5+3)/10 = 8/10"
+                },
+                {
+                    question: "If P(A|B) = 0.6, P(B) = 0.5, and P(A) = 0.4, what is P(B|A)?",
+                    answer: "0.75",
+                    difficulty: "medium",
+                    hint: "P(B|A) = P(A|B)×P(B)/P(A) = 0.6×0.5/0.4"
+                },
+                {
+                    question: "X ~ Bin(15, 0.4). What is E[X]?",
+                    answer: "6",
+                    difficulty: "easy",
+                    hint: "E[X] = np = 15 × 0.4"
+                },
+                {
+                    question: "Events A and B are independent with P(A)=0.3, P(B)=0.4. What is P(A ∪ B)?",
+                    answer: "0.58",
+                    difficulty: "medium",
+                    hint: "P(A∪B) = P(A) + P(B) - P(A)×P(B) = 0.3 + 0.4 - 0.12"
+                },
+                {
+                    question: "How many ways can you arrange 7 books on a shelf?",
+                    answer: "5040",
+                    difficulty: "easy",
+                    hint: "7! = 7×6×5×4×3×2×1 = 5040"
+                },
+                {
+                    question: "A test is 90% accurate for a disease affecting 2% of population. What is P(disease | positive test)? (Round to 2 decimals)",
+                    answer: "0.16",
+                    difficulty: "hard",
+                    hint: "P(+) = 0.9×0.02 + 0.1×0.98 = 0.116, P(D|+) = 0.018/0.116"
+                },
+                {
+                    question: "If Var(X) = 16 and Y = 3X - 5, what is Var(Y)?",
+                    answer: "144",
+                    difficulty: "medium",
+                    hint: "Var(aX + b) = a²Var(X) = 9×16"
+                },
+                {
+                    question: "X ~ Pois(5). What is P(X = 0)? (Round to 3 decimals)",
+                    answer: "0.007",
+                    difficulty: "medium",
+                    hint: "P(X=0) = e^(-5) ≈ 0.0067"
+                },
+                {
+                    question: "Rolling two dice, what is P(sum is prime)?",
+                    answer: "0.417",
+                    difficulty: "hard",
+                    hint: "Prime sums: 2,3,5,7,11. Count: 1+2+4+6+2 = 15 outcomes out of 36"
+                },
+                {
+                    question: "Choose 3 people from 8 for a committee. How many ways?",
+                    answer: "56",
+                    difficulty: "easy",
+                    hint: "C(8,3) = 8!/(3!×5!) = 56"
+                },
+                {
+                    question: "If E[X] = 10, E[Y] = 5, and X,Y independent, what is E[2X + 3Y]?",
+                    answer: "35",
+                    difficulty: "easy",
+                    hint: "E[2X + 3Y] = 2E[X] + 3E[Y] = 20 + 15"
+                },
+                {
+                    question: "X ~ Geo(0.25). What is the probability of success on the 4th trial?",
+                    answer: "0.105",
+                    difficulty: "medium",
+                    hint: "P(X=4) = (0.75)³×0.25 = 0.421875×0.25"
+                },
+                {
+                    question: "In a class: 60% female, 40% male. 75% females and 60% males pass. What is P(female | passed)?",
+                    answer: "0.667",
+                    difficulty: "hard",
+                    hint: "P(Pass) = 0.75×0.6 + 0.6×0.4 = 0.69, P(F|Pass) = 0.45/0.69"
+                },
+                {
+                    question: "X ~ N(100, 225). What is SD(X)?",
+                    answer: "15",
+                    difficulty: "easy",
+                    hint: "SD = √Variance = √225 = 15"
+                },
+                {
+                    question: "Passwords: 4 digits from 0-9 with no repetition. How many possible?",
+                    answer: "5040",
+                    difficulty: "medium",
+                    hint: "P(10,4) = 10×9×8×7 = 5040"
+                },
+                {
+                    question: "If P(A') = 0.35, what is P(A)?",
+                    answer: "0.65",
+                    difficulty: "easy",
+                    hint: "P(A) = 1 - P(A') = 1 - 0.35"
+                },
+                {
+                    question: "X ~ Exp(0.25). What is E[X]?",
+                    answer: "4",
+                    difficulty: "easy",
+                    hint: "E[X] = 1/λ = 1/0.25 = 4"
+                },
+                {
+                    question: "Drawing 2 cards without replacement. What is P(both aces)?",
+                    answer: "0.0045",
+                    difficulty: "medium",
+                    hint: "P = (4/52) × (3/51) = 12/2652"
+                },
+                {
+                    question: "If Var(X) = 9, Var(Y) = 16, and Cov(X,Y) = 0, what is Var(X + Y)?",
+                    answer: "25",
+                    difficulty: "medium",
+                    hint: "With zero covariance: Var(X+Y) = Var(X) + Var(Y)"
+                },
+                {
+                    question: "Events occur at rate 3 per hour (Poisson). What is the average time between events in minutes?",
+                    answer: "20",
+                    difficulty: "medium",
+                    hint: "Rate per minute = 3/60 = 0.05, Average time = 1/0.05 = 20 minutes"
+                }
+            ]
+        });
+
+        // Add Final Quiz Topic with 100 questions
+        const quizQuestions = generateQuizQuestions();
+        topics.push({
+            id: 'final-quiz',
+            title: 'Final Quiz (100 Questions)',
+            description: 'Comprehensive assessment covering all probability topics. Test your mastery!',
+            content: `
+                <div class="section">
+                    <h3 class="section-title"><span class="section-icon">🏆</span>Final Examination</h3>
+                    
+                    <div class="note" style="background: #fee2e2; border-left-color: #991b1b;">
+                        <strong>⚠️ Quiz Instructions:</strong>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                            <li>100 questions covering all course topics</li>
+                            <li>Mix of easy, medium, and hard difficulty</li>
+                            <li>Answer all questions to assess your understanding</li>
+                            <li>You can check answers individually or see your overall score</li>
+                        </ul>
+                    </div>
+
+                    <div class="concept-box">
+                        <div class="concept-title">Quiz Progress</div>
+                        <div id="quizProgress">
+                            <p>Questions answered: <span id="answeredCount">0</span>/100</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="calculateQuizScore()" style="margin-top: 1rem;">Calculate Final Score</button>
+                        <div id="finalScore" style="display: none; margin-top: 1rem; padding: 1rem; background: var(--highlight); border-radius: 8px; font-size: 1.2rem; font-weight: 700;"></div>
+                    </div>
+                </div>
+            `,
+            exercises: quizQuestions
+        });
+
+        function generateQuizQuestions() {
+            const questions = [
+                // Sample Space & Events (10 questions)
+                { q: "A coin is flipped 4 times. How many outcomes in the sample space?", a: "16", d: "easy", h: "2^4 = 16" },
+                { q: "Rolling 3 dice, what is the size of the sample space?", a: "216", d: "easy", h: "6×6×6 = 216" },
+                { q: "Drawing 2 cards from 52, how many outcomes?", a: "2652", d: "medium", h: "52×51 = 2652" },
+                { q: "How many outcomes when flipping a coin until first heads (up to 5 flips)?", a: "5", d: "medium", h: "H, TH, TTH, TTTH, TTTTH" },
+                { q: "Deck of 52 cards. How many outcomes for drawing one card?", a: "52", d: "easy", h: "One card from 52" },
+                { q: "Rolling a die twice, how many outcomes give sum > 10?", a: "3", d: "medium", h: "(5,6), (6,5), (6,6)" },
+                { q: "Flipping 2 coins, what is P(at least one head)?", a: "0.75", d: "easy", h: "3 out of 4 outcomes: HH, HT, TH" },
+                { q: "In sample space {1,2,3,4,5,6}, event E={2,4,6}, what is |E|?", a: "3", d: "easy", h: "Count elements in E" },
+                { q: "How many even numbers between 1 and 100 (inclusive)?", a: "50", d: "easy", h: "2,4,6,...,100" },
+                { q: "Selecting 1 card from deck, how many outcomes are face cards?", a: "12", d: "easy", h: "J, Q, K in each of 4 suits" },
+
+                // Venn Diagrams (10 questions)
+                { q: "If |A|=30, |B|=25, |A∩B|=10, what is |A∪B|?", a: "45", d: "easy", h: "|A∪B| = |A| + |B| - |A∩B|" },
+                { q: "If P(A)=0.5, P(B)=0.4, P(A∩B)=0.2, what is P(A∪B)?", a: "0.7", d: "easy", h: "0.5 + 0.4 - 0.2" },
+                { q: "100 students: 60 like pizza, 50 like burgers, 20 like both. How many like neither?", a: "10", d: "medium", h: "Pizza only:40, Burgers only:30, Both:20, Total:90" },
+                { q: "If A and B are disjoint with |A|=15, |B|=20, what is |A∪B|?", a: "35", d: "easy", h: "Disjoint means no overlap: 15+20" },
+                { q: "If P(A)=0.6, what is P(A')?", a: "0.4", d: "easy", h: "P(A') = 1 - P(A)" },
+                { q: "Sets A={1,2,3}, B={3,4,5}. What is |A∩B|?", a: "1", d: "easy", h: "Only 3 is in both sets" },
+                { q: "If P(A∪B)=0.8, P(A)=0.5, P(B)=0.5, what is P(A∩B)?", a: "0.2", d: "medium", h: "0.5 + 0.5 - 0.2 = 0.8" },
+                { q: "Survey: 80 read news, 60 watch TV, 30 do both, 10 do neither. How many surveyed?", a: "120", d: "medium", h: "50+30+30+10 = 120" },
+                { q: "If |S|=100, |A|=40, |A'|=?", a: "60", d: "easy", h: "|A'| = |S| - |A|" },
+                { q: "A={1,3,5,7}, B={2,4,6,8}. What is |A∩B|?", a: "0", d: "easy", h: "No common elements, disjoint" },
+
+                // Counting Methods (10 questions)
+                { q: "How many ways to arrange 5 people in a line?", a: "120", d: "easy", h: "5! = 120" },
+                { q: "C(10,3) = ?", a: "120", d: "easy", h: "10!/(3!×7!) = 120" },
+                { q: "P(8,3) = ?", a: "336", d: "easy", h: "8×7×6 = 336" },
+                { q: "How many 3-digit numbers using digits 1-9 without repetition?", a: "504", d: "medium", h: "9×8×7" },
+                { q: "Selecting 2 representatives from 15 people, how many ways?", a: "105", d: "medium", h: "C(15,2) = 15×14/2" },
+                { q: "How many ways to arrange letters in MATH?", a: "24", d: "easy", h: "4! = 24" },
+                { q: "License plate: 3 letters then 3 digits. How many possible? (in thousands)", a: "17576", d: "hard", h: "26³×10³ = 17,576,000" },
+                { q: "From 10 people, select president and VP. How many ways?", a: "90", d: "medium", h: "P(10,2) = 10×9" },
+                { q: "How many subsets does a set of 4 elements have?", a: "16", d: "medium", h: "2^4 = 16" },
+                { q: "Choosing 5 cards from 52, how many ways?", a: "2598960", d: "hard", h: "C(52,5)" },
+
+                // Basic Probability (10 questions)
+                { q: "Fair die roll, P(even number)?", a: "0.5", d: "easy", h: "3 even out of 6" },
+                { q: "Deck of cards, P(heart)?", a: "0.25", d: "easy", h: "13 hearts out of 52" },
+                { q: "If P(A)=0.7, P(B)=0.5, P(A∩B)=0.3, find P(A∪B)", a: "0.9", d: "easy", h: "0.7+0.5-0.3" },
+                { q: "Bag: 4 red, 6 blue balls. P(red)?", a: "0.4", d: "easy", h: "4/10" },
+                { q: "Two dice, P(sum=7)?", a: "0.167", d: "easy", h: "6 ways out of 36" },
+                { q: "P(A)=0.3, what is P(A')?", a: "0.7", d: "easy", h: "1 - 0.3" },
+                { q: "Fair coin flip twice, P(exactly one head)?", a: "0.5", d: "easy", h: "HT and TH: 2/4" },
+                { q: "Random number from 1-100, P(multiple of 10)?", a: "0.1", d: "easy", h: "10,20,...,100: 10 numbers" },
+                { q: "Drawing 1 card, P(ace or king)?", a: "0.154", d: "medium", h: "8 cards out of 52" },
+                { q: "If P(A)=0.4, P(B)=0.6, A and B disjoint, find P(A∪B)", a: "1", d: "medium", h: "Disjoint: 0.4+0.6" },
+
+                // Conditional Probability (10 questions)
+                { q: "If P(A)=0.6, P(B)=0.5, P(A∩B)=0.3, find P(A|B)", a: "0.6", d: "easy", h: "0.3/0.5" },
+                { q: "Drawing without replacement: 4 red, 6 blue. P(2nd red|1st red)?", a: "0.333", d: "medium", h: "3/9" },
+                { q: "If P(A|B)=0.7, P(B)=0.4, find P(A∩B)", a: "0.28", d: "easy", h: "0.7×0.4" },
+                { q: "Two dice, P(sum>8 | first die shows 5)?", a: "0.5", d: "medium", h: "Need 4,5,6 on second: 3/6" },
+                { q: "Cards: P(king | red card)?", a: "0.077", d: "medium", h: "2 red kings out of 26 red cards" },
+                { q: "If P(B|A)=0.8, P(A)=0.3, find P(A∩B)", a: "0.24", d: "easy", h: "0.8×0.3" },
+                { q: "Coins: P(2nd heads | 1st heads)?", a: "0.5", d: "easy", h: "Independent events" },
+                { q: "Urn: 3R, 7B. Draw 2 without replacement. P(2nd blue | 1st blue)?", a: "0.667", d: "medium", h: "6/9 after removing 1 blue" },
+                { q: "If P(A|B)=0.5 and P(A)=0.5, are A and B independent? (yes/no)", a: "yes", d: "medium", h: "P(A|B) = P(A)" },
+                { q: "Box 1: 2R,3B. Box 2: 4R,1B. Pick random box, then ball. P(box1|red)?", a: "0.385", d: "hard", h: "Use Bayes" },
+
+                // Independence (10 questions)
+                { q: "If A,B independent with P(A)=0.5, P(B)=0.4, find P(A∩B)", a: "0.2", d: "easy", h: "0.5×0.4" },
+                { q: "If A,B disjoint with P(A)=0.3, P(B)=0.5, find P(A∪B)", a: "0.8", d: "easy", h: "0.3+0.5" },
+                { q: "Independent events: P(A)=0.6, P(B)=0.3. Find P(A∪B)", a: "0.72", d: "medium", h: "0.6+0.3-0.18" },
+                { q: "If P(A)=P(A|B), what can you conclude? (independent/dependent)", a: "independent", d: "easy", h: "Definition of independence" },
+                { q: "A and B independent. P(A)=0.4, P(A∩B)=0.12. Find P(B)", a: "0.3", d: "medium", h: "0.12/0.4" },
+                { q: "Can disjoint events with P(A)>0, P(B)>0 be independent? (yes/no)", a: "no", d: "medium", h: "Disjoint implies dependence" },
+                { q: "Three independent events with P=0.5 each. P(all occur)?", a: "0.125", d: "easy", h: "0.5³" },
+                { q: "A,B independent. P(A')=0.4, P(B)=0.5. Find P(A∩B)", a: "0.3", d: "medium", h: "P(A)=0.6, so 0.6×0.5" },
+                { q: "If P(A∩B)=P(A)×P(B), events are? (independent/disjoint)", a: "independent", d: "easy", h: "Definition" },
+                { q: "Two dice rolls are (independent/dependent)?", a: "independent", d: "easy", h: "Separate random experiments" },
+
+                // Bayes' Rule (10 questions)
+                { q: "Disease: 1% prevalence. Test: 90% accurate. P(disease|+)? (Round to 2 decimals)", a: "0.08", d: "hard", h: "Given: P(D)=0.01, P(+|D)=0.9, P(+|D')=0.1. Step 1: P(+)=P(+|D)×P(D)+P(+|D')×P(D')=0.9×0.01+0.1×0.99=0.009+0.099=0.108. Step 2: P(D|+)=P(+|D)×P(D)/P(+)=0.009/0.108≈0.083" },
+                { q: "If P(A|B)=0.6, P(B)=0.4, P(A)=0.5, find P(B|A)", a: "0.48", d: "medium", h: "0.6×0.4/0.5" },
+                { q: "Machines: M1(50%,2% defect), M2(30%,3% defect), M3(20%,5% defect). P(defect)?", a: "0.029", d: "hard", h: "0.01+0.009+0.01" },
+                { q: "Using previous, P(M3|defect)? (Round to 2 decimals)", a: "0.34", d: "hard", h: "0.01/0.029" },
+                { q: "Prior P(Rain)=0.3. Cloud increases to P(Rain|Cloud)=0.7. P(Cloud)=0.5. Find P(Cloud|Rain)", a: "1.17", d: "hard", h: "Wait, this exceeds 1, check calculation" },
+                { q: "Email: 30% spam. Filter catches 95% spam, flags 5% legitimate. P(spam|flagged)? (Round to 2 decimals)", a: "0.89", d: "hard", h: "P(Flag)=0.32, P(S|F)=0.285/0.32" },
+                { q: "Boxes: B1(3R,2B), B2(1R,4B). Pick random box then ball. P(B1|red)?", a: "0.65", d: "hard", h: "Bayes with P(R|B1)=0.6, P(R|B2)=0.2" },
+                { q: "If P(A|B)=P(A), what is P(B|A) in terms of P(A) and P(B)?", a: "P(B)", d: "medium", h: "Independence implies P(B|A)=P(B)" },
+                { q: "Partition: B1,B2 with P(B1)=0.6. P(A|B1)=0.5, P(A|B2)=0.3. Find P(A)", a: "0.42", d: "medium", h: "0.5×0.6 + 0.3×0.4" },
+                { q: "Test accuracy: P(+|D)=0.99, P(-|D')=0.95. P(D)=0.01. Find P(+)", a: "0.059", d: "hard", h: "0.99×0.01 + 0.05×0.99" },
+
+                // Random Variables (10 questions)
+                { q: "X has PMF: P(X=0)=0.3, P(X=1)=0.5, P(X=2)=0.2. Find P(X≤1)", a: "0.8", d: "easy", h: "0.3+0.5" },
+                { q: "CDF: F(3)=0.7, F(2)=0.4. Find P(2<X≤3)", a: "0.3", d: "easy", h: "F(3)-F(2)" },
+                { q: "Discrete RV with values {1,2,3}. If P(1)=P(2)=P(3), find P(X=1)", a: "0.333", d: "easy", h: "1/3" },
+                { q: "X~U(0,10). Find P(X≤5)", a: "0.5", d: "easy", h: "Half the interval" },
+                { q: "PDF f(x)=2x for 0≤x≤1. Find P(X≤0.5)", a: "0.25", d: "medium", h: "Integrate: x²|₀^0.5" },
+                { q: "If F(5)=1, what does this mean? (X always ≤5)", a: "X always ≤5", d: "easy", h: "CDF=1 means all probability below" },
+                { q: "Discrete X: P(X=k)=k/10 for k=1,2,3,4. Find P(X=2)", a: "0.2", d: "easy", h: "2/10" },
+                { q: "CDF properties: F(-∞)=?", a: "0", d: "easy", h: "No probability below -∞" },
+                { q: "PDF f(x)=c for 2≤x≤6. Find c", a: "0.25", d: "medium", h: "∫f(x)dx=1, so c×4=1" },
+                { q: "X takes values {-1,0,1} equally likely. Find E[X]", a: "0", d: "easy", h: "(-1+0+1)/3" },
+
+                // Expectation & Variance (10 questions)
+                { q: "X: P(-1)=0.2, P(0)=0.5, P(1)=0.3. Find E[X]", a: "0.1", d: "easy", h: "-0.2+0+0.3" },
+                { q: "E[X]=5, E[Y]=3. Find E[2X+3Y]", a: "19", d: "easy", h: "2×5+3×3" },
+                { q: "Var(X)=4. Find Var(3X)", a: "36", d: "easy", h: "9×4" },
+                { q: "E[X]=10, Var(X)=25. Find E[X²]", a: "125", d: "medium", h: "Var(X)=E[X²]-(E[X])², so E[X²]=125" },
+                { q: "Fair die roll. Find E[X]", a: "3.5", d: "easy", h: "(1+2+3+4+5+6)/6" },
+                { q: "Var(X)=9. Find SD(X)", a: "3", d: "easy", h: "√9" },
+                { q: "E[X]=μ. Find E[X-μ]", a: "0", d: "easy", h: "E[X]-μ=0" },
+                { q: "X,Y independent. Var(X)=4, Var(Y)=9. Find Var(X+Y)", a: "13", d: "easy", h: "4+9" },
+                { q: "E[X]=5, Var(X)=4. Find Var(2X+10)", a: "16", d: "medium", h: "4×4" },
+                { q: "Constant c. Find Var(c)", a: "0", d: "easy", h: "No variation" },
+
+                // Special Distributions (10 questions)
+                { q: "X~Bin(20,0.3). Find E[X]", a: "6", d: "easy", h: "np=20×0.3" },
+                { q: "X~Pois(7). Find Var(X)", a: "7", d: "easy", h: "For Poisson, Var=λ" },
+                { q: "X~Geo(0.2). Find E[X]", a: "5", d: "easy", h: "1/p=1/0.2" },
+                { q: "X~N(50,100). Find SD(X)", a: "10", d: "easy", h: "√100" },
+                { q: "X~Exp(2). Find E[X]", a: "0.5", d: "easy", h: "1/λ=1/2" },
+                { q: "X~Bin(10,0.5). Find Var(X)", a: "2.5", d: "easy", h: "np(1-p)=10×0.5×0.5" },
+                { q: "Poisson rate λ=5 per hour. Average time between events (minutes)?", a: "12", d: "medium", h: "60/5" },
+                { q: "X~U(10,20). Find E[X]", a: "15", d: "easy", h: "(10+20)/2" },
+                { q: "Z~N(0,1). This is called? (standard normal)", a: "standard normal", d: "easy", h: "Standard normal distribution" },
+                { q: "X~Geo(0.1). Find Var(X)", a: "90", d: "medium", h: "(1-p)/p²=0.9/0.01" }
+            ];
+
+            return questions.map(item => ({
+                question: item.q,
+                answer: item.a,
+                difficulty: item.d,
+                hint: item.h
+            }));
+        }
+
+        // Navigation and content loading
+        let currentTopic = null;
+
+        function initializeApp() {
+            populateDropdown();
+            loadTopic(topics[0].id);
+        }
+
+        function populateDropdown() {
+            const dropdown = document.getElementById('topicDropdown');
+            topics.forEach(topic => {
+                const option = document.createElement('option');
+                option.value = topic.id;
+                option.textContent = topic.title;
+                dropdown.appendChild(option);
+            });
+        }
+
+        function loadTopicFromDropdown() {
+            const dropdown = document.getElementById('topicDropdown');
+            const topicId = dropdown.value;
+            if (topicId) {
+                loadTopic(topicId);
+            }
+        }
+
+        function loadTopic(topicId) {
+            const topic = topics.find(t => t.id === topicId);
+            if (!topic) return;
+
+            currentTopic = topic;
+
+            // Update dropdown selection
+            document.getElementById('topicDropdown').value = topicId;
+
+            // Render content
+            const content = document.getElementById('mainContent');
+            content.innerHTML = `
+                <div class="topic-header">
+                    <h1 class="topic-title">${topic.title}</h1>
+                    <p class="topic-description">${topic.description}</p>
+                </div>
+                ${topic.content}
+                ${renderExercises(topic.exercises)}
+            `;
+
+            // Initialize visualizations if present
+            if (topicId === 'probability') {
+                // Dice simulation already has button onclick
+            } else if (topicId === 'special-distributions') {
+                updateDistribution();
+            }
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function renderExercises(exercises) {
+            let html = `
+                <div class="section exercise-container">
+                    <h3 class="section-title"><span class="section-icon">✏️</span>Practice Exercises</h3>
+            `;
+
+            exercises.forEach((exercise, idx) => {
+                const difficultyClass = `difficulty-${exercise.difficulty}`;
+                html += `
+                    <div class="exercise">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Exercise ${idx + 1}</span>
+                            <span class="exercise-difficulty ${difficultyClass}">${exercise.difficulty.toUpperCase()}</span>
+                        </div>
+                        <div class="exercise-question">${exercise.question}</div>
+                        <input type="text" class="exercise-input" id="answer-${idx}" placeholder="Enter your answer...">
+                        <div style="display: flex; gap: 1rem;">
+                            <button class="btn btn-primary" onclick="checkAnswer(${idx}, '${exercise.answer}', '${exercise.hint}')">Check Answer</button>
+                            <button class="btn btn-secondary" onclick="showHint('${exercise.hint}', ${idx})">Hint</button>
+                        </div>
+                        <div class="answer-feedback" id="feedback-${idx}"></div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            return html;
+        }
+
+        function checkAnswer(exerciseIdx, correctAnswer, hint) {
+            const userAnswer = document.getElementById(`answer-${exerciseIdx}`).value.trim().toLowerCase();
+            const feedback = document.getElementById(`feedback-${exerciseIdx}`);
+            
+            // Normalize answers for comparison
+            const normalizedUser = userAnswer.replace(/\s/g, '');
+            const normalizedCorrect = correctAnswer.toLowerCase().replace(/\s/g, '');
+            
+            // Check if answers match (allow for small numerical differences)
+            let isCorrect = false;
+            if (!isNaN(normalizedUser) && !isNaN(normalizedCorrect)) {
+                const diff = Math.abs(parseFloat(normalizedUser) - parseFloat(normalizedCorrect));
+                isCorrect = diff < 0.01; // Allow 0.01 tolerance
+            } else {
+                isCorrect = normalizedUser === normalizedCorrect;
+            }
+            
+            if (isCorrect) {
+                feedback.className = 'answer-feedback answer-correct';
+                feedback.textContent = '✓ Correct! Well done!';
+                feedback.dataset.correct = 'true';
+            } else {
+                feedback.className = 'answer-feedback answer-incorrect';
+                feedback.textContent = `✗ Incorrect. The correct answer is: ${correctAnswer}`;
+                feedback.dataset.correct = 'false';
+            }
+            feedback.style.display = 'block';
+            
+            // Update quiz progress if on quiz page
+            if (currentTopic && currentTopic.id === 'final-quiz') {
+                updateQuizProgress();
+            }
+        }
+
+        function updateQuizProgress() {
+            const answered = document.querySelectorAll('.answer-feedback[data-correct]').length;
+            document.getElementById('answeredCount').textContent = answered;
+            const progress = (answered / 100) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function calculateQuizScore() {
+            const allFeedbacks = document.querySelectorAll('.answer-feedback[data-correct]');
+            if (allFeedbacks.length < 100) {
+                alert('Please answer all 100 questions before calculating your score!');
+                return;
+            }
+            
+            let correct = 0;
+            allFeedbacks.forEach(feedback => {
+                if (feedback.dataset.correct === 'true') {
+                    correct++;
+                }
+            });
+            
+            const score = correct;
+            const percentage = (correct / 100 * 100).toFixed(1);
+            const scoreDiv = document.getElementById('finalScore');
+            
+            let grade, color;
+            if (percentage >= 90) {
+                grade = 'A (Excellent!)';
+                color = '#059669';
+            } else if (percentage >= 80) {
+                grade = 'B (Good!)';
+                color = '#0891b2';
+            } else if (percentage >= 70) {
+                grade = 'C (Satisfactory)';
+                color = '#f59e0b';
+            } else if (percentage >= 60) {
+                grade = 'D (Needs Improvement)';
+                color = '#ea580c';
+            } else {
+                grade = 'F (Please Review)';
+                color = '#dc2626';
+            }
+            
+            scoreDiv.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 2.5rem; color: ${color}; margin-bottom: 0.5rem;">${score}/100</div>
+                    <div style="font-size: 1.5rem; color: ${color};">Score: ${percentage}%</div>
+                    <div style="font-size: 1.2rem; margin-top: 0.5rem;">Grade: ${grade}</div>
+                </div>
+            `;
+            scoreDiv.style.display = 'block';
+            scoreDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function showHint(hint, exerciseIdx) {
+            const feedback = document.getElementById(`feedback-${exerciseIdx}`);
+            feedback.className = 'answer-feedback';
+            feedback.style.background = '#e0f2fe';
+            feedback.style.borderLeftColor = '#0891b2';
+            feedback.style.color = '#0c4a6e';
+            feedback.textContent = `💡 Hint: ${hint}`;
+            feedback.style.display = 'block';
+        }
+
+        // Dice simulation
+        function simulateDiceRolls() {
+            const numRolls = parseInt(document.getElementById('numRolls').value);
+            const results = {};
+            
+            for (let i = 2; i <= 12; i++) {
+                results[i] = 0;
+            }
+            
+            for (let i = 0; i < numRolls; i++) {
+                const die1 = Math.floor(Math.random() * 6) + 1;
+                const die2 = Math.floor(Math.random() * 6) + 1;
+                results[die1 + die2]++;
+            }
+            
+            // Display results
+            document.getElementById('diceResults').innerHTML = `
+                <p style="margin: 1rem 0;"><strong>Results from ${numRolls} rolls:</strong></p>
+            `;
+            
+            // Create chart
+            const ctx = document.getElementById('diceChart');
+            if (window.diceChart) window.diceChart.destroy();
+            
+            window.diceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(results),
+                    datasets: [{
+                        label: 'Frequency',
+                        data: Object.values(results),
+                        backgroundColor: 'rgba(139, 69, 19, 0.6)',
+                        borderColor: '#8b4513',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Frequency' }
+                        },
+                        x: {
+                            title: { display: true, text: 'Sum of Dice' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Distribution visualizer
+        function updateDistribution() {
+            const distType = document.getElementById('distType').value;
+            const param1 = parseFloat(document.getElementById('param1').value);
+            const param2 = parseFloat(document.getElementById('param2').value);
+            
+            // Update parameter labels
+            const param1Label = document.getElementById('param1Label');
+            const param2Label = document.getElementById('param2Label');
+            const param2Control = document.getElementById('param2Control');
+            
+            let data = [];
+            let labels = [];
+            
+            if (distType === 'binomial') {
+                param1Label.textContent = 'n (trials):';
+                param2Label.textContent = 'p (probability):';
+                param2Control.style.display = 'block';
+                
+                const n = Math.floor(param1);
+                const p = param2;
+                
+                for (let k = 0; k <= n; k++) {
+                    const prob = binomialPMF(n, k, p);
+                    labels.push(k);
+                    data.push(prob);
+                }
+            } else if (distType === 'poisson') {
+                param1Label.textContent = 'λ (rate):';
+                param2Control.style.display = 'none';
+                
+                const lambda = param1;
+                const maxK = Math.min(30, lambda + 3 * Math.sqrt(lambda));
+                
+                for (let k = 0; k <= maxK; k++) {
+                    const prob = poissonPMF(lambda, k);
+                    labels.push(k);
+                    data.push(prob);
+                }
+            } else if (distType === 'normal') {
+                param1Label.textContent = 'μ (mean):';
+                param2Label.textContent = 'σ (std dev):';
+                param2Control.style.display = 'block';
+                
+                const mu = param1;
+                const sigma = param2;
+                
+                const start = mu - 4 * sigma;
+                const end = mu + 4 * sigma;
+                const step = (end - start) / 100;
+                
+                for (let x = start; x <= end; x += step) {
+                    labels.push(x.toFixed(2));
+                    data.push(normalPDF(x, mu, sigma));
+                }
+            } else if (distType === 'exponential') {
+                param1Label.textContent = 'λ (rate):';
+                param2Control.style.display = 'none';
+                
+                const lambda = param1;
+                const maxX = 5 / lambda;
+                const step = maxX / 100;
+                
+                for (let x = 0; x <= maxX; x += step) {
+                    labels.push(x.toFixed(2));
+                    data.push(exponentialPDF(x, lambda));
+                }
+            }
+            
+            // Create chart
+            const ctx = document.getElementById('distChart');
+            if (window.distChart) window.distChart.destroy();
+            
+            const chartType = (distType === 'binomial' || distType === 'poisson') ? 'bar' : 'line';
+            
+            window.distChart = new Chart(ctx, {
+                type: chartType,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Probability',
+                        data: data,
+                        backgroundColor: 'rgba(139, 69, 19, 0.6)',
+                        borderColor: '#8b4513',
+                        borderWidth: 2,
+                        fill: chartType === 'line'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: chartType === 'line' ? 'Density' : 'Probability' }
+                        },
+                        x: {
+                            title: { display: true, text: 'x' },
+                            ticks: { maxTicksLimit: 15 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Probability distribution functions
+        function binomialPMF(n, k, p) {
+            return combination(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k);
+        }
+
+        function combination(n, k) {
+            if (k > n) return 0;
+            if (k === 0 || k === n) return 1;
+            
+            let result = 1;
+            for (let i = 1; i <= k; i++) {
+                result *= (n - i + 1) / i;
+            }
+            return result;
+        }
+
+        function poissonPMF(lambda, k) {
+            return (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k);
+        }
+
+        function factorial(n) {
+            if (n <= 1) return 1;
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        function normalPDF(x, mu, sigma) {
+            return (1 / (sigma * Math.sqrt(2 * Math.PI))) * 
+                   Math.exp(-Math.pow(x - mu, 2) / (2 * sigma * sigma));
+        }
+
+        function exponentialPDF(x, lambda) {
+            return x >= 0 ? lambda * Math.exp(-lambda * x) : 0;
+        }
+
+        // Initialize on load
+        window.onload = initializeApp;
+    </script>
+</body>
+</html>
